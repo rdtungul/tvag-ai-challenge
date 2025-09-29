@@ -36,16 +36,17 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-2">
-              <Sparkles className="w-7 h-7 text-black" />
-              <h1 className="text-xl font-bold text-black">Influencer 100</h1>
+              <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-black" />
+              <h1 className="text-lg sm:text-xl font-bold text-black">Influencer 100</h1>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center">
               <button
                 onClick={() => setShowJourneyGuide(true)}
-                className="flex items-center space-x-2 px-4 py-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors text-sm font-medium"
+                className="flex items-center space-x-1 sm:space-x-2 px-3 sm:px-4 py-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors text-xs sm:text-sm font-medium"
               >
-                <BookOpen className="w-4 h-4" />
-                <span>Start Your Journey</span>
+                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Start Your Journey</span>
+                <span className="sm:hidden">Journey</span>
               </button>
             </div>
           </div>
@@ -69,10 +70,10 @@ function App() {
             </div>
 
             {/* Specialty Filter */}
-            <div className="flex items-center justify-center space-x-2 overflow-x-auto pb-2">
+            <div className="flex items-start sm:items-center sm:justify-center gap-2 overflow-x-auto pb-2 px-2 sm:px-0">
               <button
                 onClick={() => setSelectedSpecialty('All')}
-                className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
                   selectedSpecialty === 'All'
                     ? 'bg-black text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -84,7 +85,7 @@ function App() {
                 <button
                   key={specialty}
                   onClick={() => setSelectedSpecialty(specialty)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
                     selectedSpecialty === specialty
                       ? 'bg-black text-white'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -99,30 +100,30 @@ function App() {
       </div>
 
       {/* Stats Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-gradient-to-r from-gray-900 to-gray-700 rounded-2xl p-6 text-white">
-          <div className="flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+        <div className="bg-gradient-to-r from-gray-900 to-gray-700 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-white">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold mb-2">Top 100 Influencers</h2>
-              <p className="text-gray-300">
+              <h2 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">Top 100 Influencers</h2>
+              <p className="text-sm sm:text-base text-gray-300">
                 Discover the leading voices in {selectedSpecialty === 'All' ? 'every specialty' : selectedSpecialty}
               </p>
             </div>
-            <div className="text-right">
+            <div className="text-left sm:text-right">
               <div className="flex items-center space-x-2">
-                <TrendingUp className="w-5 h-5" />
-                <span className="text-3xl font-bold">{filteredInfluencers.length}</span>
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="text-2xl sm:text-3xl font-bold">{filteredInfluencers.length}</span>
               </div>
-              <p className="text-sm text-gray-300 mt-1">Influencers</p>
+              <p className="text-xs sm:text-sm text-gray-300 mt-0.5 sm:mt-1">Influencers</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Influencer Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12">
         {filteredInfluencers.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {filteredInfluencers.map((influencer) => (
               <InfluencerCard
                 key={influencer.id}
