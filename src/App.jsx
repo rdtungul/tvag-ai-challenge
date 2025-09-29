@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Search, Sparkles, TrendingUp, BookOpen } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { Search, Sparkles, TrendingUp, BookOpen, Moon, Sun } from 'lucide-react';
 import { influencers, specialties } from './data/influencerData';
 import InfluencerCard from './components/InfluencerCard';
 import InfluencerDetail from './components/InfluencerDetail';
@@ -10,6 +10,33 @@ function App() {
   const [selectedSpecialty, setSelectedSpecialty] = useState('All');
   const [selectedInfluencer, setSelectedInfluencer] = useState(null);
   const [showJourneyGuide, setShowJourneyGuide] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+      setIsDarkMode(true);
+      document.documentElement.classList.add('dark');
+      if (!savedTheme) localStorage.setItem('theme', 'dark');
+    } else {
+      setIsDarkMode(false);
+      document.documentElement.classList.remove('dark');
+      if (!savedTheme) localStorage.setItem('theme', 'light');
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+    if (!isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  };
 
   const filteredInfluencers = useMemo(() => {
     let filtered = influencers;
@@ -30,23 +57,29 @@ function App() {
   }, [searchTerm, selectedSpecialty]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-200">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-2">
-              <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-black" />
-              <h1 className="text-lg sm:text-xl font-bold text-black">Influencer 100</h1>
+      <header className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 transition-colors duration-200">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-14">
+            <div className="flex items-center space-x-3">
+              <Sparkles className="w-6 h-6 text-gray-900 dark:text-white" />
+              <h1 className="text-lg font-semibold text-gray-900 dark:text-white">Influencer 100</h1>
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={toggleDarkMode}
+                className="flex items-center justify-center w-8 h-8 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                aria-label="Toggle dark mode"
+              >
+                {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
               <button
                 onClick={() => setShowJourneyGuide(true)}
-                className="flex items-center space-x-1 sm:space-x-2 px-3 sm:px-4 py-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors text-xs sm:text-sm font-medium"
+                className="flex items-center space-x-2 px-4 py-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm font-medium"
               >
-                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline">Start Your Journey</span>
-                <span className="sm:hidden">Journey</span>
+                <BookOpen className="w-4 h-4" />
+                <span className="hidden sm:inline">Journey Guide</span>
               </button>
             </div>
           </div>
@@ -54,29 +87,29 @@ function App() {
       </header>
 
       {/* Search and Filter Section */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="space-y-4">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 transition-colors duration-200">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+          <div className="space-y-3">
             {/* Search Bar */}
-            <div className="relative max-w-2xl mx-auto">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search influencers by name, bio, or specialty..."
-                className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-gray-400 transition-colors"
+                placeholder="Search influencers..."
+                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-700 border-0 rounded-lg focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-600 transition-colors text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
             {/* Specialty Filter */}
-            <div className="flex items-start sm:items-center sm:justify-center gap-2 overflow-x-auto pb-2 px-2 sm:px-0">
+            <div className="flex gap-2 overflow-x-auto pb-2">
               <button
                 onClick={() => setSelectedSpecialty('All')}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
                   selectedSpecialty === 'All'
-                    ? 'bg-black text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-gray-900 dark:bg-gray-600 text-white'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                 }`}
               >
                 All
@@ -85,10 +118,10 @@ function App() {
                 <button
                   key={specialty}
                   onClick={() => setSelectedSpecialty(specialty)}
-                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 ${
                     selectedSpecialty === specialty
-                      ? 'bg-black text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-gray-900 dark:bg-gray-600 text-white'
+                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                   }`}
                 >
                   {specialty}
@@ -100,30 +133,29 @@ function App() {
       </div>
 
       {/* Stats Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-        <div className="bg-gradient-to-r from-gray-900 to-gray-700 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-white">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
+        <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700 transition-colors duration-200">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">Top 100 Influencers</h2>
-              <p className="text-sm sm:text-base text-gray-300">
-                Discover the leading voices in {selectedSpecialty === 'All' ? 'every specialty' : selectedSpecialty}
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Top 100 Influencers</h2>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                {selectedSpecialty === 'All' ? 'All specialties' : selectedSpecialty} • {filteredInfluencers.length} found
               </p>
             </div>
-            <div className="text-left sm:text-right">
-              <div className="flex items-center space-x-2">
-                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="text-2xl sm:text-3xl font-bold">{filteredInfluencers.length}</span>
+            <div className="text-right">
+              <div className="flex items-center text-gray-500 dark:text-gray-400">
+                <TrendingUp className="w-4 h-4 mr-1" />
+                <span className="text-sm font-medium">Trending</span>
               </div>
-              <p className="text-xs sm:text-sm text-gray-300 mt-0.5 sm:mt-1">Influencers</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Influencer Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-12">
         {filteredInfluencers.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="space-y-3">
             {filteredInfluencers.map((influencer) => (
               <InfluencerCard
                 key={influencer.id}
@@ -133,12 +165,12 @@ function App() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-20">
-            <div className="text-gray-400 mb-4">
-              <Search className="w-12 h-12 mx-auto" />
+          <div className="text-center py-16">
+            <div className="text-gray-400 dark:text-gray-500 mb-4">
+              <Search className="w-8 h-8 mx-auto" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No influencers found</h3>
-            <p className="text-gray-600">Try adjusting your search or filters</p>
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No influencers found</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Try adjusting your search or filters</p>
           </div>
         )}
       </div>
@@ -157,6 +189,22 @@ function App() {
           onClose={() => setShowJourneyGuide(false)}
         />
       )}
+
+      {/* Footer */}
+      <footer className="bg-gray-50 dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 py-6 mt-12 transition-colors duration-200">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Built using{' '}
+            <a href="https://vite.dev/" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors">
+              Vite
+            </a>
+            {' + '}
+            <a href="https://tailwindcss.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors">
+              Tailwind CSS
+            </a>
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
